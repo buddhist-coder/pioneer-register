@@ -1,0 +1,55 @@
+{
+  "exported_at": "2026-05-20T09:32:33Z",
+  "proxies": [],
+  "accounts": [
+    {
+      "name": "pioneer",
+      "platform": "anthropic",
+      "type": "apikey",
+      "credentials": {
+        "api_key": "pio_sk_1qaz2wsx",
+        "base_url": "https://api.pioneer.ai",
+        "model_mapping": {
+          "HuggingFaceTB/SmolLM3-3B-Base": "HuggingFaceTB/SmolLM3-3B-Base",
+          "MiniMaxAI/MiniMax-M2.7": "MiniMaxAI/MiniMax-M2.7",
+          "Qwen/Qwen2.5-Coder-0.5B": "Qwen/Qwen2.5-Coder-0.5B",
+          "Qwen/Qwen3-1.7B-Base": "Qwen/Qwen3-1.7B-Base",
+          "Qwen/Qwen3-235B-A22B-Instruct-2507": "Qwen/Qwen3-235B-A22B-Instruct-2507",
+          "Qwen/Qwen3-32B": "Qwen/Qwen3-32B",
+          "Qwen/Qwen3-4B-Base": "Qwen/Qwen3-4B-Base",
+          "Qwen/Qwen3-4B-Instruct-2507": "Qwen/Qwen3-4B-Instruct-2507",
+          "Qwen/Qwen3-8B": "Qwen/Qwen3-8B",
+          "Qwen/Qwen3.5-9B": "Qwen/Qwen3.5-9B",
+          "Qwen/Qwen3.6-27B": "Qwen/Qwen3.6-27B",
+          "claude-3-5-haiku-20241022": "claude-3-5-haiku-20241022",
+          "claude-3-5-sonnet-20240620": "claude-3-5-sonnet-20240620",
+          "claude-3-5-sonnet-20241022": "claude-3-5-sonnet-20241022",
+          "claude-3-7-sonnet-20250219": "claude-3-7-sonnet-20250219",
+          "claude-haiku-4-5": "claude-haiku-4-5",
+          "claude-haiku-4-5-20251001": "claude-haiku-4-5-20251001",
+          "claude-opus-4-1-20250805": "claude-opus-4-1-20250805",
+          "claude-opus-4-20250514": "claude-opus-4-20250514",
+          "claude-opus-4-5-20251101": "claude-opus-4-5-20251101",
+          "claude-opus-4-6": "claude-opus-4-6",
+          "claude-opus-4-7": "claude-opus-4-7",
+          "claude-sonnet-4-20250514": "claude-sonnet-4-20250514",
+          "claude-sonnet-4-5-20250929": "claude-sonnet-4-5-20250929",
+          "claude-sonnet-4-6": "claude-sonnet-4-6",
+          "deepseek-ai/DeepSeek-V3.1": "deepseek-ai/DeepSeek-V3.1",
+          "deepseek-ai/DeepSeek-V4-Flash": "deepseek-ai/DeepSeek-V4-Flash",
+          "deepseek-ai/DeepSeek-V4-Pro": "deepseek-ai/DeepSeek-V4-Pro",
+          "google/gemma-3-4b-pt": "google/gemma-3-4b-pt",
+          "gpt-4.1": "gpt-4.1",
+          "gpt-4.1-mini": "gpt-4.1-mini"
+        }
+      },
+      "extra": {
+        "quota_limit": 200
+      },
+      "concurrency": 10,
+      "priority": 1,
+      "rate_multiplier": 1,
+      "auto_pause_on_expired": true
+    }
+  ]
+}

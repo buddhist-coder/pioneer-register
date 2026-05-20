@@ -1,0 +1,45 @@
+{
+  "auth": {
+    "defaultPassword": "xxf1qaz@WSX#EDC"
+  },
+  "tempMail": {
+    "apiBase": "https://temp-mail.example.workers.dev",
+    "adminPassword": "123",
+    "domain": "example.xyz",
+    "defaultPrefixLength": 8,
+    "pollIntervalMs": 3000
+  },
+  "pioneer": {
+    "authUrl": "https://agent.pioneer.ai/auth",
+    "apiKeysUrl": "https://agent.pioneer.ai/api-keys",
+    "defaultApiKeyName": "default",
+    "buttonReadyTimeoutMs": 10000,
+    "captchaSdkReadyTimeoutMs": 10000,
+    "captchaSdkStabilizeDelayMs": 500,
+    "captchaOutcomeTimeoutMs": 300000,
+    "organizationWaitTimeoutMs": 30000,
+    "createApiKeyDialogTimeoutMs": 10000,
+    "revealButtonTimeoutMs": 15000
+  },
+  "browser": {
+    "viewport": {
+      "width": 1280,
+      "height": 800
+    }
+  },
+  "files": {
+    "defaultOutputCsv": "accounts.csv",
+    "failedLog": "failed.log",
+    "sub2apiTemplate": "sub2api-account.json"
+  },
+  "batch": {
+    "mailTimeoutSec": 120,
+    "delayMinSec": 5,
+    "delayMaxSec": 15,
+    "rateLimitWaitSec": 180,
+    "maxRateLimitRetries": 3
+  },
+  "sub2api": {
+    "namePrefix": "pionner-"
+  }
+}

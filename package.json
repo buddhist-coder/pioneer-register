@@ -1,0 +1,16 @@
+{
+  "name": "pioneer-register",
+  "version": "1.0.0",
+  "description": "Pioneer AI 自动批量注册脚本",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "explore": "node src/runOne.js --headed",
+    "start": "node src/index.js",
+    "build-sub2api": "node src/buildSub2apiAccounts.js"
+  },
+  "dependencies": {
+    "commander": "^12.1.0",
+    "playwright": "^1.48.0"
+  }
+}
