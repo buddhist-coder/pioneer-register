@@ -61,6 +61,10 @@ npx playwright install chromium
 - `tempMail.adminPassword`：邮箱服务管理口令。
 - `tempMail.domain`：脚本创建邮箱时使用的域名。
 
+如果你还没有自己的私有邮箱服务，可参考临时邮箱官方《快速开始》文档自建：
+- https://temp-mail-docs.awsl.uk/zh/guide/quick-start
+- 文档包含域名准备、Cloudflare Email Routing，以及 Worker / Pages 部署等步骤。
+
 ---
 
 ## 使用
