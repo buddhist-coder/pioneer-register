@@ -73,6 +73,7 @@ async function main() {
         const b = btns.find(x => x.textContent?.trim() === 'Create account');
         return Boolean(b && !b.disabled);
       },
+      undefined,
       { timeout: 15_000 }
     );
 

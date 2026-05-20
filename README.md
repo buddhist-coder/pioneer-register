@@ -89,6 +89,7 @@ node src/buildSub2apiAccounts.js --csv accounts.csv --output pioneer-sub2api.jso
 |----|----|----|
 | `--count <n>` | `1` | 注册账号数量 |
 | `--headless` | 关闭 | 后台运行（默认 headed，因为需要人工过验证码） |
+| `--keep-browser-on-error` | 关闭 | 失败时保留浏览器现场，便于人工排查 |
 | `--output <file>` | `accounts.csv` | CSV 输出文件 |
 | `--mail-timeout <sec>` | `120` | 等待验证邮件的超时秒数 |
 | `--delay-min <sec>` | `5` | 账号间最小延时秒 |

@@ -13,6 +13,46 @@ function createRateLimitError(message = 'email rate limit exceeded') {
   return err;
 }
 
+function normalizePageText(text) {
+  return String(text || '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+function detectSignUpOutcome(text) {
+  const normalized = normalizePageText(text);
+  if (!normalized) return null;
+
+  if (normalized.includes('email rate limit exceeded') || normalized.includes('too many requests')) {
+    return 'rate_limit';
+  }
+
+  if (
+    normalized.includes('check your email')
+    || normalized.includes('confirmation email sent')
+    || normalized.includes('we sent a confirmation link')
+    || normalized.includes('create your organization')
+    || normalized.includes('getting started')
+  ) {
+    return 'success';
+  }
+
+  return null;
+}
+
+async function capturePageState(page) {
+  try {
+    return await page.evaluate(() => ({
+      url: location.href,
+      title: document.title,
+      text: (document.body?.innerText || '').replace(/\s+/g, ' ').trim().slice(0, 800)
+    }));
+  } catch {
+    return null;
+  }
+}
+
 /**
  * 在 /auth 页面完成 Sign up（Continue with Email → Sign up → 填字段 → 提交）
  * 提交后会弹出 hCaptcha 全屏 challenge（图片选择题），需用户手动完成。
@@ -38,6 +78,7 @@ async function signUp(page, email, password) {
       const b = btns.find(x => x.textContent?.trim() === 'Create account');
       return b && !b.disabled;
     },
+    undefined,
     { timeout: config.pioneer.buttonReadyTimeoutMs }
   );
 
@@ -51,6 +92,7 @@ async function signUp(page, email, password) {
         && frames.some(src => src.includes('turnstile'));
       return hasHCaptcha || hasTurnstile;
     },
+    undefined,
     { timeout: config.pioneer.captchaSdkReadyTimeoutMs }
   );
   await page.waitForTimeout(config.pioneer.captchaSdkStabilizeDelayMs);
@@ -62,18 +104,46 @@ async function signUp(page, email, password) {
 
   // 给充足时间手动过验证（hCaptcha 偶尔要做 2~3 轮）。
   // 同时识别注册限流，避免页面停在错误提示时还继续傻等。
-  const outcomeHandle = await page.waitForFunction(
-    () => {
-      const text = (document.body?.innerText || '').toLowerCase();
-      if (text.includes('check your email')) return 'success';
-      if (text.includes('email rate limit exceeded')) return 'rate_limit';
-      return false;
-    },
-    { timeout: config.pioneer.captchaOutcomeTimeoutMs }
-  );
-  const outcome = await outcomeHandle.jsonValue();
-  if (outcome === 'rate_limit') {
-    throw createRateLimitError();
+  try {
+    const outcomeHandle = await page.waitForFunction(
+      () => {
+        const text = String(document.body?.innerText || '')
+          .toLowerCase()
+          .replace(/\s+/g, ' ')
+          .trim();
+
+        if (
+          text.includes('check your email')
+          || text.includes('confirmation email sent')
+          || text.includes('we sent a confirmation link')
+          || text.includes('create your organization')
+          || text.includes('getting started')
+        ) {
+          return 'success';
+        }
+
+        if (text.includes('email rate limit exceeded') || text.includes('too many requests')) {
+          return 'rate_limit';
+        }
+
+        return false;
+      },
+      undefined,
+      { timeout: config.pioneer.captchaOutcomeTimeoutMs }
+    );
+    const outcome = await outcomeHandle.jsonValue();
+    if (outcome === 'rate_limit') {
+      throw createRateLimitError();
+    }
+  } catch (err) {
+    if (err && /page\.waitForFunction: Timeout \d+ms exceeded\./.test(err.message || '')) {
+      const state = await capturePageState(page);
+      const detail = state
+        ? ` 当前 URL：${state.url} | 标题：${state.title} | 页面片段：${state.text}`
+        : '';
+      throw new Error(`验证码完成后未进入下一步（等待 ${config.pioneer.captchaOutcomeTimeoutMs}ms 超时）。${detail}`);
+    }
+    throw err;
   }
 }
 
@@ -157,7 +227,10 @@ async function createApiKey(page, keyName = config.pioneer.defaultApiKeyName) {
 module.exports = {
   AUTH_URL,
   API_KEYS_URL,
+  capturePageState,
   createRateLimitError,
+  detectSignUpOutcome,
+  normalizePageText,
   signUp,
   verifyEmail,
   createApiKey

@@ -30,6 +30,7 @@ async function registerOne(opts) {
   });
   const page = await context.newPage();
   const pageErrors = [];
+  let keepBrowserOpen = false;
 
   console.log('  🧹 已创建独立浏览器会话，本账号结束后会彻底关闭');
 
@@ -66,20 +67,33 @@ async function registerOne(opts) {
 
     return { email: mailbox.address, password: PASSWORD, api_key: apiKey };
   } catch (err) {
+    keepBrowserOpen = Boolean(opts.headed && opts.keepBrowserOnError);
     // 失败时截屏便于定位
     try {
       const shotPath = path.resolve(`failed-${Date.now()}.png`);
       await page.screenshot({ path: shotPath, fullPage: true });
       console.error(`  📸 失败截图：${shotPath}`);
       console.error(`  📍 当前 URL：${page.url()}`);
+      const bodyText = await page.evaluate(() => (
+        document.body?.innerText || ''
+      ).replace(/\s+/g, ' ').trim().slice(0, 800)).catch(() => '');
+      if (bodyText) {
+        console.error(`  🧾 页面片段：${bodyText}`);
+      }
       if (pageErrors.length) {
         console.error(`  🧨 pageerror：\n${pageErrors.join('\n')}`);
       }
     } catch {}
+    if (keepBrowserOpen) {
+      console.error('  ⏸ 已保留浏览器现场，按 Ctrl+C 结束进程。');
+      await new Promise(() => {});
+    }
     throw err;
   } finally {
-    await context.close();
-    await browser.close();
+    if (!keepBrowserOpen) {
+      await context.close();
+      await browser.close();
+    }
   }
 }
 
@@ -88,6 +102,7 @@ async function main() {
   program
     .option('--count <n>', '注册账号数量', '1')
     .option('--headless', '后台运行（无浏览器窗口，仅在不需要 CAPTCHA 时可用）', false)
+    .option('--keep-browser-on-error', '失败时保留浏览器现场，便于人工排查', false)
     .option('--output <file>', 'CSV 输出文件', config.files.defaultOutputCsv)
     .option('--mail-timeout <sec>', '等待邮件超时秒数', String(config.batch.mailTimeoutSec))
     .option('--delay-min <sec>', '账号间最小延时秒', String(config.batch.delayMinSec))
@@ -121,7 +136,7 @@ async function main() {
 
     while (true) {
       try {
-        const row = await registerOne({ mailTimeoutMs, headed });
+        const row = await registerOne({ mailTimeoutMs, headed, keepBrowserOnError: opts.keepBrowserOnError });
         csv.append(opts.output, row);
         okCount++;
         const sec = ((Date.now() - startedAt) / 1000).toFixed(1);
